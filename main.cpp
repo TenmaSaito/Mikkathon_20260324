@@ -35,6 +35,7 @@ HRESULT Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindowed);
 void Uninit(void);
 void Update(void);
 void Draw(void);
+void ToggleFullscreen(HWND hWnd);
 
 //*********************************************************************
 // 
@@ -45,6 +46,8 @@ LPDIRECT3D9 g_pD3D = NULL;					// Direct3Dオブジェクトへのポインタ
 LPDIRECT3DDEVICE9 g_pD3DDevice = NULL;		// Direct3Dデバイスへのポインタ
 LPDIRECTINPUT8 g_pInput = NULL;
 HWND g_hWnd;
+bool g_isFullscreen = false;							// フルスクリーンの使用状況
+RECT g_windowRect;										// ウィンドウサイズ
 
 //=====================================================================
 // 
@@ -103,10 +106,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 	);
 
 	// 初期化処理
-	if (FAILED(Init(hInstance, g_hWnd, WINDOWED)))
+	if (FAILED(Init(hInstance, g_hWnd, true)))
 	{// 初期化処理が失敗したら終了
 		return -1;
 	}
+
+	ToggleFullscreen(g_hWnd);
 
 	// 分解能を設定(タイマーの精度を1msにする)
 	timeBeginPeriod(1);
@@ -193,6 +198,11 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				return 0;
 			}
 
+			break;
+
+		case VK_F11:
+			// F11でフルスクリーン
+			ToggleFullscreen(hWnd);
 			break;
 		}
 		break;
@@ -459,4 +469,33 @@ LPDIRECTINPUT8 GetInput(void)
 HWND GetMainWindow(void)
 {
 	return g_hWnd;
+}
+
+//===============================================================================================================
+// --- ウィンドウフルスクリーン処理 ---
+//===============================================================================================================
+void ToggleFullscreen(HWND hWnd)
+{
+	// 現在のウィンドウスタイルを取得
+	DWORD dwStyle = GetWindowLong(hWnd, GWL_STYLE);
+	if (g_isFullscreen)
+	{
+		// ウィンドウモードに切り替え
+		SetWindowLong(hWnd, GWL_STYLE, dwStyle | WS_OVERLAPPEDWINDOW);
+		SetWindowPos(hWnd, HWND_TOP, g_windowRect.left, g_windowRect.top,
+			g_windowRect.right - g_windowRect.left, g_windowRect.bottom - g_windowRect.top,
+			SWP_FRAMECHANGED | SWP_NOACTIVATE);
+		ShowWindow(hWnd, SW_NORMAL);
+	}
+	else
+	{
+		// フルスクリーンモードに切り替え
+		GetWindowRect(hWnd, &g_windowRect);
+		SetWindowLong(hWnd, GWL_STYLE, dwStyle & ~WS_OVERLAPPEDWINDOW);
+		SetWindowPos(hWnd, HWND_TOP, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN),
+			SWP_FRAMECHANGED | SWP_NOACTIVATE);
+		ShowWindow(hWnd, SW_MAXIMIZE);
+	}
+
+	g_isFullscreen = !g_isFullscreen;
 }

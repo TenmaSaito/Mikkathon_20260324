@@ -1,11 +1,11 @@
 //=====================================================================
 //
 // bulletGenerator.cppのヘッダファイル [bulletGenerator.h]
-// Author : 
+// Author : TENMA
 // 
 //=====================================================================
-#ifndef _BulletGenerator_H_
-#define _BulletGenerator_H_
+#ifndef _BULLETGENERATOR_H_
+#define _BULLETGENERATOR_H_
 
 //*********************************************************************
 // 

@@ -1,11 +1,11 @@
 //=====================================================================
 //
 // bulletManager.cppのヘッダファイル [bulletManager.h]
-// Author : 
+// Author : TENMA
 // 
 //=====================================================================
-#ifndef _BulletManager_H_
-#define _BulletManager_H_
+#ifndef _BULLETMANAGER_H_
+#define _BULLETMANAGER_H_
 
 //*********************************************************************
 // 
